@@ -1,0 +1,17 @@
+fastapi
+uvicorn
+pandas
+numpy
+statsmodels
+scipy
+redis
+sqlalchemy
+asyncpg
+websockets
+streamlit
+plotly
+psycopg2-binary
+aioredis
+redis
+pydantic-settings
+scikit-learn

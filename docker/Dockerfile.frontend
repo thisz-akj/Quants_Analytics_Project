@@ -1,0 +1,33 @@
+# 🐍 Base image: lightweight Python
+FROM python:3.11-slim-bullseye
+
+# 📁 Working directory
+WORKDIR /app
+
+# 🧩 Install minimal dependencies
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    curl \
+    && rm -rf /var/lib/apt/lists/*
+
+# ⚙️ Optimize pip
+ENV PIP_NO_CACHE_DIR=1 \
+    PIP_DISABLE_PIP_VERSION_CHECK=1 \
+    PIP_DEFAULT_TIMEOUT=100
+
+# 🧠 Use official PyPI
+RUN pip config set global.index-url https://pypi.org/simple
+
+# 📦 Copy dependencies first
+COPY requirements.txt .
+
+# 🚀 Install dependencies
+RUN pip install --prefer-binary --no-cache-dir -r requirements.txt
+
+# 🧠 Copy Streamlit app
+COPY frontend ./frontend
+
+# 🌐 Expose Streamlit default port
+EXPOSE 8501
+
+# 🏁 Launch Streamlit app
+CMD ["streamlit", "run", "frontend/app.py", "--server.port=8501", "--server.address=0.0.0.0", "--server.enableCORS=false"]

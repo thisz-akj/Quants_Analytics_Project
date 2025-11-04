@@ -1,0 +1,34 @@
+# 🐍 Base image: lightweight and stable
+FROM python:3.11-slim-bullseye
+
+# 📁 Set working directory
+WORKDIR /app
+
+# 🧩 Install required system packages for PostgreSQL
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    libpq-dev \
+    && rm -rf /var/lib/apt/lists/*
+
+# ⚙️ Optimize pip performance
+ENV PIP_NO_CACHE_DIR=1 \
+    PIP_DISABLE_PIP_VERSION_CHECK=1 \
+    PIP_DEFAULT_TIMEOUT=100
+
+# 🧠 Use official global PyPI (fast and stable)
+RUN pip config set global.index-url https://pypi.org/simple
+
+# 📦 Copy dependencies first (for caching)
+COPY requirements.txt .
+
+# 🚀 Install Python dependencies efficiently
+RUN pip install --prefer-binary --no-cache-dir -r requirements.txt
+
+# 🧠 Copy backend source code
+COPY backend ./backend
+COPY app.py .
+
+# 🌐 Expose backend API port
+EXPOSE 8000
+
+# 🏁 Launch FastAPI with Uvicorn
+CMD ["uvicorn", "backend.api:app", "--host", "0.0.0.0", "--port", "8000"]
